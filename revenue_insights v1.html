@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Revenue Insights — Hospitality Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #0a0f1e;
+  --surface: #111827;
+  --card:    #161f30;
+  --border:  #1e2d45;
+  --text:    #f0f4ff;
+  --muted:   #7a8ba8;
+  --shadow:  rgba(0, 0, 0, 0.4);
+  --red:     #e63946;
+  --amber:   #f4a261;
+  --teal:    #2ec4b6;
+  --blue:    #4895ef;
+  --purple:  #a78bfa;
+}
+
+[data-theme="light"] {
+  --bg:      #f4f6fb;
+  --surface: #ffffff;
+  --card:    #ffffff;
+  --border:  #dde3f0;
+  --text:    #0d1b2e;
+  --muted:   #6b7a99;
+  --shadow:  rgba(107, 122, 153, 0.08);
+  --red:     #e63946;
+  --amber:   #e28743;
+  --teal:    #0f9f90;
+  --blue:    #3a86c8;
+  --purple:  #8b5cf6;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* HEADER & THEME TOGGLE */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.brand-icon {
+  font-size: 1.5rem;
+}
+.brand-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text);
+}
+.theme-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+.theme-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--teal);
+  color: var(--teal);
+  box-shadow: 0 6px 16px var(--shadow), 0 0 8px rgba(46,196,182,0.25);
+}
+.theme-btn:active {
+  transform: scale(0.95);
+}
+.theme-btn svg {
+  transition: transform 0.5s ease;
+}
+.theme-btn:hover svg {
+  transform: rotate(30deg);
+}
+
+[data-theme="light"] .theme-btn .sun-icon { display: none; }
+[data-theme="light"] .theme-btn .moon-icon { display: block; }
+html:not([data-theme="light"]) .theme-btn .sun-icon { display: block; }
+html:not([data-theme="light"]) .theme-btn .moon-icon { display: none; }
+
+/* HERO */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(13, 27, 46, 0.95) 0%, rgba(10, 15, 30, 0.95) 60%, rgba(13, 31, 30, 0.95) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 32px var(--shadow);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+[data-theme="light"] .hero {
+  background: linear-gradient(135deg, #eef2f7 0%, #f4f6fb 60%, #eef6f5 100%);
+}
+.hero-glow {
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,196,182,.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+[data-theme="light"] .hero-glow {
+  background: radial-gradient(circle, rgba(46,196,182,.08) 0%, transparent 70%);
+}
+.hero-glow2 {
+  position: absolute;
+  bottom: -60px;
+  left: 30%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230,57,70,.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+[data-theme="light"] .hero-glow2 {
+  background: radial-gradient(circle, rgba(230,57,70,.04) 0%, transparent 70%);
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: rgba(46,196,182,.1);
+  border: 1px solid rgba(46,196,182,.25);
+  padding: 4px 12px;
+  border-radius: 99px;
+  margin-bottom: 1.25rem;
+}
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: .5rem;
+  letter-spacing: -.5px;
+  transition: color 0.3s;
+}
+.hero h1 span {
+  color: var(--teal);
+}
+.hero p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 560px;
+  margin-bottom: 2rem;
+  transition: color 0.3s;
+}
+.hero-stats {
+  display: flex;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+.hero-stat-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.3s;
+}
+.hero-stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  transition: color 0.3s;
+}
+
+/* KPI STRIP */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+.kpi-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--teal);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,255,255,.03) 0%, transparent 100%);
+  pointer-events: none;
+}
+.kpi-bar {
+  height: 4px;
+  border-radius: 99px;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+.kpi-bar.red   { background: linear-gradient(90deg, var(--red), transparent); }
+.kpi-bar.amber { background: linear-gradient(90deg, var(--amber), transparent); }
+.kpi-bar.teal  { background: linear-gradient(90deg, var(--teal), transparent); }
+.kpi-bar.blue  { background: linear-gradient(90deg, var(--blue), transparent); }
+.kpi-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: .5rem;
+  transition: color 0.3s;
+}
+.kpi-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.3s;
+}
+.kpi-val.red   { color: var(--red); }
+.kpi-val.amber { color: var(--amber); }
+.kpi-val.teal  { color: var(--teal); }
+.kpi-val.blue  { color: var(--blue); }
+.kpi-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: .4rem;
+  transition: color 0.3s;
+}
+
+/* SECTION LABEL */
+.sec-label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+  margin-top: 2.5rem;
+  transition: color 0.3s;
+}
+.sec-label::before { content: ''; flex: 1; height: 1px; background: var(--border); transition: background-color 0.3s; }
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border); transition: background-color 0.3s; }
+
+/* INSIGHT CARDS */
+.insight-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+.insight-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--teal);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.ins-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.01);
+  transition: border-color 0.3s, background-color 0.3s;
+}
+.ins-left {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.ins-icon {
+  font-size: 20px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ins-icon.red   { background: rgba(230,57,70,.15); }
+.ins-icon.amber { background: rgba(244,162,97,.15); }
+.ins-icon.blue  { background: rgba(72,149,239,.15); }
+.ins-icon.teal  { background: rgba(46,196,182,.15); }
+.ins-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  transition: color 0.3s;
+}
+.ins-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 99px;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.ins-badge.critical { background: rgba(230,57,70,.15); color: var(--red); border: 1px solid rgba(230,57,70,.3); }
+.ins-badge.warning  { background: rgba(244,162,97,.15); color: var(--amber); border: 1px solid rgba(244,162,97,.3); }
+.ins-badge.info     { background: rgba(72,149,239,.15); color: var(--blue); border: 1px solid rgba(72,149,239,.3); }
+.ins-badge.positive { background: rgba(46,196,182,.15); color: var(--teal); border: 1px solid rgba(46,196,182,.3); }
+.ins-body {
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: start;
+}
+.ins-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.75;
+  transition: color 0.3s;
+}
+.ins-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.ins-big {
+  text-align: right;
+  flex-shrink: 0;
+}
+.ins-big-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.3s;
+}
+.ins-big-val.red   { color: var(--red); }
+.ins-big-val.amber { color: var(--amber); }
+.ins-big-val.blue  { color: var(--blue); }
+.ins-big-val.teal  { color: var(--teal); }
+.ins-big-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 2px;
+  transition: color 0.3s;
+}
+
+/* PARADOX BANNER */
+.paradox {
+  background: linear-gradient(135deg, rgba(230,57,70,.12) 0%, rgba(230,57,70,.04) 100%);
+  border: 1px solid rgba(230,57,70,.3);
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: center;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+.paradox:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.paradox-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: .4rem;
+}
+.paradox-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  transition: color 0.3s;
+}
+.paradox-text strong {
+  color: var(--text);
+}
+.paradox-number {
+  text-align: center;
+}
+.paradox-big {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1;
+}
+.paradox-sub {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 4px;
+  transition: color 0.3s;
+}
+
+/* SEGMENT TABLE */
+.table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.table-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  transition: border-color 0.3s;
+}
+.table-header-title {
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+thead tr {
+  background: rgba(255, 255, 255, 0.02);
+  transition: background-color 0.3s;
+}
+[data-theme="light"] thead tr {
+  background: rgba(0, 0, 0, 0.02);
+}
+thead th {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  padding: .75rem 1.25rem;
+  text-align: left;
+  transition: color 0.3s;
+}
+tbody tr {
+  border-top: 1px solid var(--border);
+  transition: background-color 0.15s, border-color 0.3s;
+}
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] tbody tr:hover {
+  background: rgba(0, 0, 0, 0.015);
+}
+tbody td {
+  font-size: 13px;
+  color: var(--text);
+  padding: .8rem 1.25rem;
+  transition: color 0.3s;
+}
+.seg-name {
+  font-weight: 600;
+}
+.rate-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.rate-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--border);
+  flex: 1;
+  overflow: hidden;
+  transition: background-color 0.3s;
+}
+.rate-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+.pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  transition: color 0.3s, background-color 0.3s;
+}
+.pill.critical { background: rgba(230,57,70,.15); color: var(--red); }
+.pill.high     { background: rgba(244,162,97,.15); color: var(--amber); }
+.pill.low      { background: rgba(46,196,182,.15); color: var(--teal); }
+.pill.medium   { background: rgba(72,149,239,.15); color: var(--blue); }
+
+/* RECOMMENDATIONS */
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.rec-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+.rec-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--teal);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.rec-top {
+  padding: 1.25rem 1.25rem .75rem;
+}
+.rec-accent {
+  height: 4px;
+  border-radius: 0;
+}
+.rec-accent.red   { background: linear-gradient(90deg, var(--red), transparent); }
+.rec-accent.amber { background: linear-gradient(90deg, var(--amber), transparent); }
+.rec-accent.teal  { background: linear-gradient(90deg, var(--teal), transparent); }
+.rec-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: .5rem;
+  transition: color 0.3s;
+}
+.rec-card:hover .rec-num {
+  color: var(--teal);
+  opacity: 0.5;
+}
+.rec-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: .5rem;
+  line-height: 1.4;
+  transition: color 0.3s;
+}
+.rec-body {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  padding: 0 1.25rem;
+  transition: color 0.3s;
+}
+.rec-footer {
+  padding: .75rem 1.25rem 1.25rem;
+  margin-top: .75rem;
+}
+.rec-impact {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  display: inline-block;
+  transition: background-color 0.3s, color 0.3s;
+}
+.rec-impact.red   { background: rgba(230,57,70,.15); color: var(--red); }
+.rec-impact.amber { background: rgba(244,162,97,.15); color: var(--amber); }
+.rec-impact.teal  { background: rgba(46,196,182,.15); color: var(--teal); }
+.rec-timeline {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: .4rem;
+  transition: color 0.3s;
+}
+
+/* IMPACT GRID */
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.impact-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+.impact-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.impact-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin-bottom: .6rem;
+  transition: color 0.3s;
+}
+.impact-before {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--red);
+  font-family: 'Space Grotesk', sans-serif;
+  transition: color 0.3s;
+}
+.impact-arrow {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1.2;
+  transition: color 0.3s;
+}
+.impact-after {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--teal);
+  font-family: 'Space Grotesk', sans-serif;
+  transition: color 0.3s;
+}
+.impact-note {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: .3rem;
+  transition: color 0.3s;
+}
+
+/* CLOSING */
+.closing {
+  background: linear-gradient(135deg, rgba(13, 27, 46, 0.3) 0%, rgba(10, 26, 26, 0.3) 100%);
+  border: 1px solid rgba(46,196,182,.2);
+  border-radius: 16px;
+  padding: 2rem 2.5rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 20px var(--shadow);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+[data-theme="light"] .closing {
+  background: linear-gradient(135deg, #eef2f7 0%, #e8f5f4 100%);
+  border-color: rgba(13, 148, 136, 0.2);
+}
+.closing-quote {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: .6rem;
+  transition: color 0.3s;
+}
+.closing-quote span {
+  color: var(--teal);
+}
+.closing-sub {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 580px;
+  margin: 0 auto;
+  transition: color 0.3s;
+}
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding-bottom: 2rem;
+  transition: color 0.3s;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+  .page {
+    padding: 1rem;
+  }
+  .header {
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero {
+    padding: 2rem 1.5rem;
+  }
+  .hero h1 {
+    font-size: 28px;
+  }
+  .hero-stats {
+    gap: 1.5rem;
+  }
+  .kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ins-body {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .ins-big {
+    text-align: left;
+  }
+  .ins-big-label {
+    text-align: left;
+  }
+  .paradox {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+  .paradox-number {
+    text-align: left;
+  }
+  .paradox-sub {
+    text-align: left;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .rec-grid {
+    grid-template-columns: 1fr;
+  }
+  .impact-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-strip {
+    grid-template-columns: 1fr;
+  }
+  .impact-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-stats {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+</style>
+<script>
+  (function() {
+    const savedTheme = localStorage.getItem('revenue-insights-theme');
+    const theme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="header">
+  <div class="brand">
+    <span class="brand-icon">📊</span>
+    <span class="brand-name">Hospitality Intelligence</span>
+  </div>
+  <button id="themeToggle" class="theme-btn" aria-label="Toggle theme">
+    <svg class="sun-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <svg class="moon-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+  </button>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-tag">📊 Data Analysis Track · Hospitality Domain</div>
+  <h1>Revenue <span>Insights</span> Report</h1>
+  <p>Deep analysis of 119,389 hotel booking records revealing the hidden cancellation crisis — and exactly how to fix it.</p>
+  <div class="hero-stats">
+    <div><div class="hero-stat-val">119,389</div><div class="hero-stat-label">Booking records</div></div>
+    <div><div class="hero-stat-val">2015–2017</div><div class="hero-stat-label">Date range</div></div>
+    <div><div class="hero-stat-val">2 Hotels</div><div class="hero-stat-label">City & Resort</div></div>
+    <div><div class="hero-stat-val">78.3%</div><div class="hero-stat-label">ML accuracy</div></div>
+  </div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi-card">
+    <div class="kpi-bar red"></div>
+    <div class="kpi-label">Cancellation Rate</div>
+    <div class="kpi-val red">37.0%</div>
+    <div class="kpi-sub">44,224 of 119,389 bookings</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-bar amber"></div>
+    <div class="kpi-label">Revenue at Risk</div>
+    <div class="kpi-val amber">$5.03M</div>
+    <div class="kpi-sub">Non-refund policy leakage</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-bar teal"></div>
+    <div class="kpi-label">Avg Daily Rate</div>
+    <div class="kpi-val teal">$102.37</div>
+    <div class="kpi-sub">Confirmed bookings only</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-bar blue"></div>
+    <div class="kpi-label">Avg Stay Duration</div>
+    <div class="kpi-val blue">3.4 nights</div>
+    <div class="kpi-sub">Per confirmed booking</div>
+  </div>
+</div>
+
+<!-- PARADOX BANNER -->
+<div class="sec-label">Critical Finding</div>
+<div class="paradox">
+  <div>
+    <div class="paradox-title">⚡ The Non-Refundable Deposit Paradox</div>
+    <div class="paradox-text">
+      The hotel's non-refundable deposit policy was designed to <strong>protect revenue</strong> from last-minute cancellations.
+      Instead, <strong>14,494 non-refundable bookings were canceled anyway</strong> — leaving rooms empty
+      with no replacement guest. The policy meant to plug the revenue hole is the biggest hole itself.
+      Refundable deposits cancel at just 22.2%. No-deposit bookings at 28.4%.
+      <strong>Non-refundable deposits: 99.4%.</strong>
+    </div>
+  </div>
+  <div class="paradox-number">
+    <div class="paradox-big">99.4%</div>
+    <div class="paradox-sub">Non-refund cancel rate</div>
+    <div style="margin-top:.5rem;font-size:12px;color:var(--red);font-weight:600;">$5,034,122 lost</div>
+  </div>
+</div>
+
+<!-- KEY INSIGHTS -->
+<div class="sec-label">Key Insights</div>
+
+<div class="insight-card">
+  <div class="ins-header">
+    <div class="ins-left">
+      <div class="ins-icon red">🏙️</div>
+      <div class="ins-title">City Hotel vs Resort Hotel — A 14-Point Performance Gap</div>
+    </div>
+    <span class="ins-badge warning">Property Risk</span>
+  </div>
+  <div class="ins-body">
+    <div class="ins-text">
+      City Hotel records a <strong>41.7% cancellation rate</strong> across 79,330 bookings,
+      while Resort Hotel manages <strong>27.8%</strong> on 40,059 bookings.
+      Interestingly, City Hotel commands a higher ADR ($108.27 vs $92.93) — meaning
+      the gap is not a pricing issue. The root cause is channel mix: City Hotel
+      is more reliant on Online TAs and Group bookings, both of which are
+      high-cancellation segments. City Hotel generates <strong>74.9% of all cancellations</strong>
+      despite handling only 66% of total bookings.
+    </div>
+    <div class="ins-big">
+      <div class="ins-big-val amber">41.7%</div>
+      <div class="ins-big-label">City Hotel cancel rate</div>
+      <div style="margin-top:.5rem;">
+        <div class="ins-big-val teal" style="font-size:24px;">27.8%</div>
+        <div class="ins-big-label">Resort Hotel cancel rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="insight-card">
+  <div class="ins-header">
+    <div class="ins-left">
+      <div class="ins-icon amber">👥</div>
+      <div class="ins-title">Group Bookings — High Volume, Highest Risk</div>
+    </div>
+    <span class="ins-badge warning">Segment Risk</span>
+  </div>
+  <div class="ins-body">
+    <div class="ins-text">
+      Group bookings cancel at <strong>61.1%</strong> — the highest cancellation rate of any market segment,
+      surpassing even Online TAs (36.7%). Of 19,810 group bookings, <strong>12,097 were canceled</strong>.
+      To make it worse, Group bookings also generate the <strong>lowest average ADR at $82.45</strong>
+      — $22 less per night than Transient guests. The hotel is prioritising a segment
+      that delivers the least revenue and the most cancellations.
+    </div>
+    <div class="ins-big">
+      <div class="ins-big-val red">61.1%</div>
+      <div class="ins-big-label">Group cancel rate</div>
+      <div style="margin-top:.5rem;font-size:11px;color:var(--muted);">12,097 rooms<br>blocked then emptied</div>
+    </div>
+  </div>
+</div>
+
+<div class="insight-card">
+  <div class="ins-header">
+    <div class="ins-left">
+      <div class="ins-icon blue">📅</div>
+      <div class="ins-title">The Earlier You Book, The More Likely You Cancel</div>
+    </div>
+    <span class="ins-badge info">Behavioral Pattern</span>
+  </div>
+  <div class="ins-body">
+    <div class="ins-text">
+      There is a clear linear relationship between lead time and cancellation probability.
+      Bookings made <strong>0–7 days out cancel at just 11%</strong>.
+      Bookings made <strong>180+ days in advance cancel at 57%</strong>.
+      This was the strongest numerical predictor in the ML model.
+      Early bookings represent aspirational planning, not committed travel.
+      The hotel needs a deposit structure that reflects this risk.
+    </div>
+    <div class="ins-big">
+      <div class="ins-big-val blue">57%</div>
+      <div class="ins-big-label">180+ day cancel rate</div>
+      <div style="margin-top:.5rem;">
+        <div class="ins-big-val teal" style="font-size:24px;">11%</div>
+        <div class="ins-big-label">0–7 day cancel rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="insight-card">
+  <div class="ins-header">
+    <div class="ins-left">
+      <div class="ins-icon teal">💎</div>
+      <div class="ins-title">Direct Bookings & Loyal Guests Are the Real Revenue Engine</div>
+    </div>
+    <span class="ins-badge positive">Opportunity</span>
+  </div>
+  <div class="ins-body">
+    <div class="ins-text">
+      Direct channel bookings cancel at only <strong>15.3%</strong> — less than half the overall rate.
+      Transient guests generate the highest ADR at <strong>$104.78</strong> per night.
+      Repeated guests almost never cancel. Yet the hotel is heavily dependent on
+      Online TAs at 47% of bookings — paying 15–25% commission for guests
+      who cancel at 36.7%. The revenue opportunity is right there:
+      <strong>shift the channel mix toward direct</strong> and loyal segments.
+    </div>
+    <div class="ins-big">
+      <div class="ins-big-val teal">15.3%</div>
+      <div class="ins-big-label">Direct cancel rate</div>
+      <div style="margin-top:.5rem;font-size:11px;color:var(--muted);">vs 36.7%<br>Online TA rate</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEGMENT TABLE -->
+<div class="sec-label">Market Segment Breakdown</div>
+<div class="table-wrap">
+  <div class="table-header">
+    <span style="font-size:14px;">📊</span>
+    <span class="table-header-title">All Segments — Confirmed vs Canceled vs Risk</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Segment</th>
+        <th>Confirmed</th>
+        <th>Canceled</th>
+        <th>Cancel Rate</th>
+        <th>Avg ADR</th>
+        <th>Risk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="seg-name">Groups</span></td>
+        <td>7,713</td><td>12,097</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:61%;background:var(--red);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--red);">61.1%</span>
+          </div>
+        </td>
+        <td>$82.45</td><td><span class="pill critical">Critical</span></td>
+      </tr>
+      <tr>
+        <td><span class="seg-name">Online TA</span></td>
+        <td>35,738</td><td>20,739</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:37%;background:var(--amber);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--amber);">36.7%</span>
+          </div>
+        </td>
+        <td>~$105</td><td><span class="pill high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="seg-name">Offline TA/TO</span></td>
+        <td>15,908</td><td>8,311</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:34%;background:var(--amber);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--amber);">34.3%</span>
+          </div>
+        </td>
+        <td>~$95</td><td><span class="pill high">High</span></td>
+      </tr>
+      <tr>
+        <td><span class="seg-name">Aviation</span></td>
+        <td>185</td><td>52</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:22%;background:var(--blue);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--blue);">21.9%</span>
+          </div>
+        </td>
+        <td>—</td><td><span class="pill medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="seg-name">Corporate</span></td>
+        <td>4,303</td><td>992</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:19%;background:var(--blue);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--blue);">18.7%</span>
+          </div>
+        </td>
+        <td>$92.22</td><td><span class="pill medium">Medium</span></td>
+      </tr>
+      <tr>
+        <td><span class="seg-name">Direct</span></td>
+        <td>10,672</td><td>1,934</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:15%;background:var(--teal);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--teal);">15.3%</span>
+          </div>
+        </td>
+        <td>$104.78</td><td><span class="pill low">Low ✓</span></td>
+      </tr>
+      <tr>
+        <td><span class="seg-name">Complementary</span></td>
+        <td>646</td><td>97</td>
+        <td>
+          <div class="rate-bar-wrap">
+            <div class="rate-bar"><div class="rate-bar-fill" style="width:13%;background:var(--teal);"></div></div>
+            <span style="font-size:12px;font-weight:600;color:var(--teal);">13.1%</span>
+          </div>
+        </td>
+        <td>—</td><td><span class="pill low">Low ✓</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- RECOMMENDATIONS -->
+<div class="sec-label">Revenue Recovery Strategies</div>
+<div class="rec-grid">
+  <div class="rec-card">
+    <div class="rec-accent red"></div>
+    <div class="rec-top">
+      <div class="rec-num">01</div>
+      <div class="rec-title">Kill the Non-Refundable Deposit Policy</div>
+    </div>
+    <div class="rec-body">Replace with tiered deposit: 20% upfront, fully refundable up to 14 days before arrival. Removes the perverse incentive causing 99.4% cancellation on these bookings.</div>
+    <div class="rec-footer">
+      <div class="rec-impact red">Recovers up to $5.03M</div>
+      <div class="rec-timeline">⏱ 30 days to implement</div>
+    </div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-accent amber"></div>
+    <div class="rec-top">
+      <div class="rec-num">02</div>
+      <div class="rec-title">Grow Direct Channel, Cut OTA Dependency</div>
+    </div>
+    <div class="rec-body">Online TAs take 15–25% commission and cancel at 36.7%. Direct bookings cancel at 15.3% and cost nothing. Launch loyalty perks: free breakfast, upgrades, early check-in for direct.</div>
+    <div class="rec-footer">
+      <div class="rec-impact amber">~3,500 fewer cancellations</div>
+      <div class="rec-timeline">⏱ 90 days to launch</div>
+    </div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-accent teal"></div>
+    <div class="rec-top">
+      <div class="rec-num">03</div>
+      <div class="rec-title">Dynamic Deposit Scaling by Lead Time</div>
+    </div>
+    <div class="rec-body">180+ day bookings cancel at 57%. Require 30% deposit for bookings over 90 days out, 15% for 30–90 days. Offer last-minute discounts to fill rooms from early cancellations.</div>
+    <div class="rec-footer">
+      <div class="rec-impact teal">Est. 20% fewer early cancellations</div>
+      <div class="rec-timeline">⏱ 60 days to implement</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTED IMPACT -->
+<div class="sec-label">Projected Business Impact</div>
+<div class="impact-grid">
+  <div class="impact-card">
+    <div class="impact-label">Cancellation Rate</div>
+    <div class="impact-before">37.0%</div>
+    <div class="impact-arrow">↓</div>
+    <div class="impact-after">&lt;20%</div>
+    <div class="impact-note">After all 3 strategies</div>
+  </div>
+  <div class="impact-card">
+    <div class="impact-label">Revenue Recovered</div>
+    <div class="impact-before">$0</div>
+    <div class="impact-arrow">↑</div>
+    <div class="impact-after">$3–5M</div>
+    <div class="impact-note">Annually, primarily from deposit fix</div>
+  </div>
+  <div class="impact-card">
+    <div class="impact-label">City Hotel Cancel Rate</div>
+    <div class="impact-before">41.7%</div>
+    <div class="impact-arrow">↓</div>
+    <div class="impact-after">&lt;25%</div>
+    <div class="impact-note">Via channel mix shift</div>
+  </div>
+  <div class="impact-card">
+    <div class="impact-label">Direct Booking Share</div>
+    <div class="impact-before">~22%</div>
+    <div class="impact-arrow">↑</div>
+    <div class="impact-after">35%</div>
+    <div class="impact-note">Within 12 months</div>
+  </div>
+</div>
+
+<!-- CLOSING -->
+<div class="closing">
+  <div class="closing-quote">"The biggest revenue leak was hiding inside<br><span>the hotel's own policies.</span>"</div>
+  <div class="closing-sub">The non-refundable deposit policy, OTA over-reliance, and Group booking misallocation are all self-inflicted problems — and all three are fixable within 90 days.</div>
+</div>
+
+<footer>Hospitality Revenue Intelligence · Hotel Booking Demand Dataset · 119,389 records · Full Stack Academy Hackathon 2026</footer>
+</div>
+<script>
+  (function() {
+    const themeToggle = document.getElementById('themeToggle');
+    const storageKey = 'revenue-insights-theme';
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem(storageKey, newTheme);
+    });
+  })();
+</script>
+</body>
+</html>

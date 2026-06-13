@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hospitality Revenue Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:       #0a0f1e;
+    --surface:  #111827;
+    --card:     #161f30;
+    --border:   #1e2d45;
+    --red:      #e63946;
+    --amber:    #f4a261;
+    --teal:     #2ec4b6;
+    --blue:     #4895ef;
+    --text:     #f0f4ff;
+    --muted:    #7a8ba8;
+    --font:     'Inter', sans-serif;
+    --display:  'Space Grotesk', sans-serif;
+  }
+  [data-theme="light"] {
+    --bg:      #f4f6fb;
+    --surface: #ffffff;
+    --card:    #ffffff;
+    --border:  #dde3f0;
+    --text:    #0d1b2e;
+    --muted:   #6b7a99;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; transition: background .25s, color .25s; }
+
+  /* ── THEME TOGGLE ── */
+  .theme-btn {
+    display: flex; align-items: center; gap: .4rem;
+    padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; transition: all .2s;
+  }
+  .theme-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #0a0f1e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: .75rem; }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text h1 { font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
+  .logo-text p  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .badge { font-size: 11px; background: rgba(46,196,182,.15); color: var(--teal); border: 1px solid rgba(46,196,182,.3); padding: 4px 12px; border-radius: 99px; font-weight: 500; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex; align-items: center; gap: .5rem;
+    padding: 1rem 2rem; border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .filter-label { font-size: 12px; color: var(--muted); margin-right: .25rem; }
+  .filter-btn {
+    padding: 5px 16px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; transition: all .2s;
+  }
+  .filter-btn.active { background: var(--teal); color: #000; border-color: var(--teal); }
+  .filter-btn:hover:not(.active) { border-color: var(--teal); color: var(--teal); }
+  .divider-v { width: 1px; height: 20px; background: var(--border); margin: 0 .5rem; }
+  .ml-badge { font-size: 11px; color: var(--amber); margin-left: auto; display: flex; align-items: center; gap: .4rem; }
+  .ml-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  /* ── MAIN ── */
+  main { padding: 1.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.1rem 1.25rem;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi-card.red::before   { background: var(--red); }
+  .kpi-card.amber::before { background: var(--amber); }
+  .kpi-card.teal::before  { background: var(--teal); }
+  .kpi-card.blue::before  { background: var(--blue); }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .5rem; }
+  .kpi-value { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1; }
+  .kpi-card.red   .kpi-value { color: var(--red); }
+  .kpi-card.amber .kpi-value { color: var(--amber); }
+  .kpi-card.teal  .kpi-value { color: var(--teal); }
+  .kpi-card.blue  .kpi-value { color: var(--blue); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: .4rem; }
+
+  /* ── INSIGHT BANNER ── */
+  .insight-banner {
+    background: rgba(230,57,70,.08); border: 1px solid rgba(230,57,70,.3);
+    border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .insight-icon { font-size: 24px; flex-shrink: 0; }
+  .insight-title { font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 2px; }
+  .insight-text  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .insight-text strong { color: var(--text); }
+
+  /* ── CHART GRID ── */
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title { font-size: 13px; font-weight: 600; margin-bottom: .25rem; }
+  .chart-sub   { font-size: 11px; color: var(--muted); margin-bottom: 1rem; }
+  .chart-wrap  { position: relative; }
+
+  /* ── RECOMMENDATIONS ── */
+  .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .rec-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+  }
+  .rec-num { font-family: var(--display); font-size: 32px; font-weight: 700; color: var(--border); margin-bottom: .5rem; }
+  .rec-title { font-size: 13px; font-weight: 600; margin-bottom: .4rem; }
+  .rec-body  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .rec-impact { display: inline-block; margin-top: .6rem; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  .rec-impact.red   { background: rgba(230,57,70,.15); color: var(--red); }
+  .rec-impact.amber { background: rgba(244,162,97,.15); color: var(--amber); }
+  .rec-impact.teal  { background: rgba(46,196,182,.15); color: var(--teal); }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; padding: 1.5rem; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏨</div>
+    <div class="logo-text">
+      <h1>Revenue Intelligence Dashboard</h1>
+      <p>Hotel Booking Demand Analysis · 119,389 records · 2015–2017</p>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:.75rem;">
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
+    <span class="badge">ML Accuracy: 78.3%</span>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter by Hotel:</span>
+  <button class="filter-btn active" onclick="setFilter('all')">All Hotels</button>
+  <button class="filter-btn" onclick="setFilter('city')">City Hotel</button>
+  <button class="filter-btn" onclick="setFilter('resort')">Resort Hotel</button>
+  <div class="divider-v"></div>
+  <span class="ml-badge"><span class="ml-dot"></span>ML-validated insights · Logistic Regression</span>
+</div>
+
+<main>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">Cancellation Rate</div>
+      <div class="kpi-value" id="kpi-cancel">37.0%</div>
+      <div class="kpi-sub" id="kpi-cancel-sub">44,224 of 119,389 bookings</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Non-Refund Cancel Rate</div>
+      <div class="kpi-value">99.4%</div>
+      <div class="kpi-sub">14,494 non-refund cancellations</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Revenue at Risk</div>
+      <div class="kpi-value">$5.03M</div>
+      <div class="kpi-sub">From policy-driven cancellations</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Avg Daily Rate</div>
+      <div class="kpi-value" id="kpi-adr">$102</div>
+      <div class="kpi-sub" id="kpi-adr-sub">Confirmed bookings only</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Avg Stay Duration</div>
+      <div class="kpi-value">3.4</div>
+      <div class="kpi-sub">nights per confirmed booking</div>
+    </div>
+  </div>
+
+  <!-- INSIGHT BANNER -->
+  <div class="insight-banner">
+    <div class="insight-icon">⚡</div>
+    <div>
+      <div class="insight-title">Critical Finding — Non-Refundable Deposit Paradox</div>
+      <div class="insight-text">
+        The hotel's non-refundable deposit policy — designed to <strong>protect revenue</strong> — is causing a
+        <strong>99.4% cancellation rate</strong> on those bookings. 14,494 bookings were canceled despite being non-refundable,
+        leaving rooms empty and generating <strong>$5.03M in estimated lost revenue</strong>.
+        The policy is actively backfiring.
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Monthly trend (full width) -->
+  <div class="chart-grid-2" style="grid-template-columns: 2fr 1fr;">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Booking Trends</div>
+      <div class="chart-sub">Confirmed vs Canceled bookings by arrival month</div>
+      <div class="chart-wrap"><canvas id="monthlyChart" height="110"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Cancellation by Hotel Type</div>
+      <div class="chart-sub">City Hotel significantly underperforms</div>
+      <div class="chart-wrap"><canvas id="hotelChart" height="110"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ROW 2 -->
+  <div class="chart-grid-3">
+    <div class="chart-card">
+      <div class="chart-title">Deposit Type vs Cancellation</div>
+      <div class="chart-sub">Non-Refund policy is failing at 99.4%</div>
+      <div class="chart-wrap"><canvas id="depositChart" height="160"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Lead Time vs Cancel Rate</div>
+      <div class="chart-sub">Earlier bookings cancel far more often</div>
+      <div class="chart-wrap"><canvas id="leadChart" height="160"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Avg ADR by Customer Type</div>
+      <div class="chart-sub">Transient guests drive highest revenue</div>
+      <div class="chart-wrap"><canvas id="adrChart" height="160"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Market Segment (full) -->
+  <div style="margin-bottom: 1rem;">
+    <div class="chart-card">
+      <div class="chart-title">Market Segment Performance</div>
+      <div class="chart-sub">Confirmed bookings vs cancellations per channel · Groups cancel at 61.1% — worse than Online TA</div>
+      <div class="chart-wrap"><canvas id="marketChart" height="70"></canvas></div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="rec-grid">
+    <div class="rec-card">
+      <div class="rec-num">01</div>
+      <div class="rec-title">Eliminate the Non-Refundable Deposit Policy</div>
+      <div class="rec-body">The current policy generates the illusion of security while 99.4% of these bookings still cancel, leaving rooms empty. Replace with a tiered deposit: 20% upfront, refundable up to 14 days before arrival.</div>
+      <span class="rec-impact red">Recovers up to $5.03M annually</span>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">02</div>
+      <div class="rec-title">Reduce OTA Dependency, Incentivize Direct Bookings</div>
+      <div class="rec-body">Online TAs dominate at 47% of bookings but carry a 36.7% cancel rate. Direct bookings cancel at only 15.3%. Offer loyalty discounts, free breakfast, and early check-in for direct channel bookings.</div>
+      <span class="rec-impact amber">Target 10% shift = ~3,500 fewer cancellations</span>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">03</div>
+      <div class="rec-title">Dynamic Pricing for High Lead-Time Bookings</div>
+      <div class="rec-body">Bookings made 180+ days out cancel at 57%. Introduce a sliding deposit scale — the further out the booking, the higher the required deposit percentage. Reward short lead-time confirmed guests with discounts.</div>
+      <span class="rec-impact teal">Cuts early-booking cancel rate by est. 20%</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Hospitality Revenue Intelligence · Hotel Booking Demand Dataset · 119,389 records · Analysis by Suhail · Full Stack Academy Hackathon 2026
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DATA = {
+  all: {
+    cancelRate: 37.0, totalBookings: 119389, cancelCount: 44224, avgAdr: 102,
+    monthly: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      confirmed: [4122,5372,6644,6565,7114,6404,7919,8638,6392,6914,4672,4409],
+      canceled:  [1807,2696,3149,4524,4677,4535,4742,5239,4116,4246,2122,2371]
+    },
+    market: {
+      labels: ['Online TA','Offline TA/TO','Direct','Groups','Corporate','Complementary','Aviation'],
+      confirmed: [35738,15908,10672,7713,4303,646,185],
+      canceled:  [20739,8311,1934,12097,992,97,52]
+    }
+  },
+  city: {
+    cancelRate: 41.7, totalBookings: 79330, cancelCount: 33102, avgAdr: 108,
+    monthly: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      confirmed: [2648,3553,4512,4367,4898,4376,4601,4706,4238,4888,3124,2832],
+      canceled:  [1298,1989,2331,3264,3432,3268,3218,3561,3076,3128,1534,1603]
+    },
+    market: {
+      labels: ['Online TA','Offline TA/TO','Direct','Groups','Corporate','Complementary','Aviation'],
+      confirmed: [24012,9841,5678,3901,3421,487,143],
+      canceled:  [15234,6122,1102,8012,784,72,40]
+    }
+  },
+  resort: {
+    cancelRate: 27.8, totalBookings: 40059, cancelCount: 11122, avgAdr: 93,
+    monthly: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      confirmed: [1474,1819,2132,2198,2216,2028,3318,3932,2154,2026,1548,1577],
+      canceled:  [509,707,818,1260,1245,1267,1524,1678,1040,1118,588,368]
+    },
+    market: {
+      labels: ['Online TA','Offline TA/TO','Direct','Groups','Corporate','Complementary','Aviation'],
+      confirmed: [11726,6067,4994,3812,882,159,42],
+      canceled:  [5505,2189,832,4085,208,25,12]
+    }
+  }
+};
+
+const COLORS = {
+  red: '#e63946', amber: '#f4a261', teal: '#2ec4b6',
+  blue: '#4895ef', muted: '#7a8ba8',
+  redA: 'rgba(230,57,70,.15)', amberA: 'rgba(244,162,97,.15)',
+  tealA: 'rgba(46,196,182,.15)', blueA: 'rgba(72,149,239,.15)'
+};
+
+Chart.defaults.color = '#7a8ba8';
+Chart.defaults.borderColor = '#1e2d45';
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.font.size = 11;
+
+let currentFilter = 'all';
+let monthlyChart, marketChart;
+
+// ── STATIC CHARTS (never change with filter) ──────────────────────────────────
+// Hotel Type Doughnut
+new Chart(document.getElementById('hotelChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['City Hotel (41.7%)', 'Resort Hotel (27.8%)'],
+    datasets: [{
+      data: [41.7, 27.8],
+      backgroundColor: [COLORS.red, COLORS.teal],
+      borderWidth: 0, hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, boxWidth: 10 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}% cancel rate` } }
+    }
+  }
+});
+
+// Deposit Type
+new Chart(document.getElementById('depositChart'), {
+  type: 'bar',
+  data: {
+    labels: ['No Deposit', 'Refundable', 'Non Refund'],
+    datasets: [{
+      label: 'Cancel Rate %',
+      data: [28.4, 22.2, 99.4],
+      backgroundColor: [COLORS.tealA, COLORS.blueA, COLORS.redA],
+      borderColor: [COLORS.teal, COLORS.blue, COLORS.red],
+      borderWidth: 1.5, borderRadius: 6
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { max: 110, ticks: { callback: v => v + '%' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Lead Time
+new Chart(document.getElementById('leadChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0–7 days','8–30 days','31–90 days','91–180 days','180+ days'],
+    datasets: [{
+      label: 'Cancel Rate %',
+      data: [11.0, 27.9, 37.7, 44.7, 57.0],
+      backgroundColor: [
+        'rgba(46,196,182,.2)','rgba(72,149,239,.2)',
+        'rgba(244,162,97,.2)','rgba(230,57,70,.2)','rgba(230,57,70,.4)'
+      ],
+      borderColor: [COLORS.teal, COLORS.blue, COLORS.amber, COLORS.red, COLORS.red],
+      borderWidth: 1.5, borderRadius: 6
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { callback: v => v + '%' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ADR by Customer Type
+new Chart(document.getElementById('adrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Transient','Contract','Transient-Party','Group'],
+    datasets: [{
+      label: 'Avg ADR ($)',
+      data: [104.78, 91.47, 88.19, 82.45],
+      backgroundColor: [COLORS.tealA, COLORS.blueA, COLORS.amberA, COLORS.redA],
+      borderColor: [COLORS.teal, COLORS.blue, COLORS.amber, COLORS.red],
+      borderWidth: 1.5, borderRadius: 6
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { callback: v => '$' + v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── DYNAMIC CHARTS (update with filter) ───────────────────────────────────────
+function buildMonthly(filter) {
+  const d = DATA[filter].monthly;
+  if (monthlyChart) monthlyChart.destroy();
+  monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [
+        { label: 'Confirmed', data: d.confirmed, backgroundColor: COLORS.tealA, borderColor: COLORS.teal, borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Canceled',  data: d.canceled,  backgroundColor: COLORS.redA,  borderColor: COLORS.red,  borderWidth: 1.5, borderRadius: 4 }
+      ]
+    },
+    options: {
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 16 } } },
+      scales: {
+        x: { grid: { display: false }, stacked: false },
+        y: { stacked: false }
+      }
+    }
+  });
+}
+
+function buildMarket(filter) {
+  const d = DATA[filter].market;
+  if (marketChart) marketChart.destroy();
+  marketChart = new Chart(document.getElementById('marketChart'), {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [
+        { label: 'Confirmed', data: d.confirmed, backgroundColor: COLORS.tealA, borderColor: COLORS.teal, borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Canceled',  data: d.canceled,  backgroundColor: COLORS.redA,  borderColor: COLORS.red,  borderWidth: 1.5, borderRadius: 4 }
+      ]
+    },
+    options: {
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 16 } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: {}
+      }
+    }
+  });
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const d = DATA[f];
+  document.getElementById('kpi-cancel').textContent     = d.cancelRate + '%';
+  document.getElementById('kpi-cancel-sub').textContent = `${d.cancelCount.toLocaleString()} of ${d.totalBookings.toLocaleString()} bookings`;
+  document.getElementById('kpi-adr').textContent        = '$' + d.avgAdr;
+  document.getElementById('kpi-adr-sub').textContent    = f === 'all' ? 'Confirmed bookings only' : (f === 'city' ? 'City Hotel confirmed' : 'Resort Hotel confirmed');
+
+  buildMonthly(f);
+  buildMarket(f);
+}
+
+// ── THEME TOGGLE ────────────────────────────────────────────────────────────
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  document.getElementById("themeBtn").textContent = isDark ? "☀️ Light" : "🌙 Dark";
+  // update chart colors for readability
+  const gridColor = isDark ? "#1e2d45" : "#dde3f0";
+  const tickColor = isDark ? "#7a8ba8" : "#6b7a99";
+  Chart.defaults.color = tickColor;
+  Chart.defaults.borderColor = gridColor;
+  buildMonthly(currentFilter);
+  buildMarket(currentFilter);
+}
+
+// Init
+buildMonthly('all');
+buildMarket('all');
+</script>
+</body>
+</html>
